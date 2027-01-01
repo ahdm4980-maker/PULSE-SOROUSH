@@ -10,7 +10,6 @@ async def handle_update(bot: SoroushBotClient, update: dict[str, Any]) -> None:
     text = message.get("text")
     chat = message.get("chat")
     message_id = message.get("message_id")
-
     if not isinstance(text, str) or not isinstance(chat, dict):
         return
 
@@ -21,21 +20,18 @@ async def handle_update(bot: SoroushBotClient, update: dict[str, Any]) -> None:
     command = text.strip().split(maxsplit=1)[0].split("@", 1)[0].lower()
     command = command.removeprefix("/")
 
-    if command in {"شروع"}:
-        await bot.send_message(
-            chat_id,
-            "سلام! ربات PULSE-SOROUSH متصل شد. برای دیدن فرمان‌ها «راهنما» را بفرست.",
-            reply_to_message_id=message_id,
+    if command == "شروع":
+        answer = "سلام! ربات PULSE-SOROUSH متصل شد. برای دیدن فرمان‌ها «راهنما» را بفرست."
+    elif command == "پینگ":
+        answer = "🏓 ربات فعاله."
+    elif command == "راهنما":
+        answer = (
+            "فرمان‌های ربات:\n"
+            "/شروع — آغاز کار ربات\n"
+            "/پینگ — بررسی اتصال\n"
+            "/راهنما — نمایش این راهنما"
         )
-    elif command in {"پینگ"}:
-        await bot.send_message(
-            chat_id,
-            "🏓 ربات فعاله.",
-            reply_to_message_id=message_id,
-        )
-    elif command in {"راهنما"}:
-        await bot.send_message(
-            chat_id,
-            "فرمان‌های ربات:\nشروع — آغاز کار ربات\nپینگ — بررسی اتصال\nراهنما — نمایش این راهنما",
-            reply_to_message_id=message_id,
-        )
+    else:
+        return
+
+    await bot.send_message(chat_id, answer, reply_to_message_id=message_id)
