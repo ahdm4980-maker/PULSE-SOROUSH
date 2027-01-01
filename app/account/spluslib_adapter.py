@@ -46,6 +46,11 @@ class SplusLibAccountAdapter:
             )
 
         self.client = SplusClient(self.session_name)
+        # SplusClient.start() validates that a phone number or bot token is
+        # supplied, even when a valid local session already exists. Use the
+        # underlying engine's connect/auth flow so this worker never starts
+        # a new login or requests a verification code.
+        engine = self.client._client
 
         @self.client.on_message(incoming=True)
         async def on_group_message(message: Any) -> None:
@@ -64,8 +69,20 @@ class SplusLibAccountAdapter:
             if response:
                 await message.reply(response)
 
-        logger.info("PULSE personal-account worker starting with an existing session")
-        await self.client.start()
-        me = await self.client.get_me()
-        logger.info("PULSE personal account authorized (account id=%s)", me.get("id", "unknown"))
-        await self.client.run_until_disconnected()
+        logger.info("PULSE personal-account worker connecting with its existing session")
+        try:
+            await engine.connect()
+            if not await engine.is_user_authorized():
+                raise RuntimeError(
+                    "The saved account session is not authorized. "
+                    "No verification code was requested; run the secure login step again."
+                )
+
+            me = await engine.get_me()
+            account_id = me.get("id", "unknown") if isinstance(me, dict) else getattr(me, "id", "unknown")
+            logger.info("PULSE personal account authorized (account id=%s)", account_id)
+            await engine.run_until_disconnected()
+        finally:
+            # Disconnect the underlying engine directly. SplusClient.stop()
+            # only disconnects after its own start() method has set _started.
+            await engine.disconnect()
