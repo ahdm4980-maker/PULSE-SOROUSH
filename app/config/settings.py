@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 
 @dataclass(frozen=True)
 class Settings:
@@ -10,6 +12,8 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        # Waifly stores private values in the server-root .env file.
+        load_dotenv(dotenv_path=Path.cwd() / ".env", override=False)
         return cls(
             environment=os.getenv("APP_ENV", "development"),
             log_level=os.getenv("LOG_LEVEL", "INFO"),
