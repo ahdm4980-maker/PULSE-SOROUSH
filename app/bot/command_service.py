@@ -2,7 +2,12 @@
 from app.bot.command_catalog import render_help
 from app.database.sqlite_store import SQLiteStore
 
-SETTING_ALIASES = {"ضداسپم": "anti_spam", "فیلترلینک": "link_filter", "قفل": "media_lock"}
+SETTING_ALIASES = {
+    "ضداسپم": "anti_spam",
+    "فیلترلینک": "link_filter",
+    "قفل": "media_lock",
+    "قفل‌رسانه": "media_lock",
+}
 
 
 class CommandService:
@@ -16,6 +21,8 @@ class CommandService:
             return None
         command = parts[0].lstrip("/").split("@", 1)[0]
         args = parts[1:]
+        if command == "قفل" and len(args) == 2 and args[0] == "رسانه":
+            command, args = "قفل‌رسانه", args[1:]
         if command in {"راهنما", "help"}:
             return render_help()
         if command in {"شروع", "start"}:
@@ -25,6 +32,8 @@ class CommandService:
         if command in {"پنل", "وضعیت"}:
             return self._status(group_id)
         if command == "گزارش":
+            if str(actor_id) != self.owner_id or not self.owner_id:
+                return "⛔ مشاهدهٔ گزارش‌ها فقط برای مالک مجاز است."
             events = self.store.recent_events(group_id, 8)
             if not events:
                 return "هنوز گزارشی برای این گروه ثبت نشده است."
