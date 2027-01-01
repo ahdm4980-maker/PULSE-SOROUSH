@@ -65,13 +65,9 @@ class SoroushBotClient:
         self,
         chat_id: str | int,
         text: str,
-        reply_to_message_id: int,
+        reply_to_message_id: int | None = None,
     ):
-        return await self._request(
-            "sendMessage",
-            {
-                "chat_id": chat_id,
-                "text": text,
-                "reply_to_message_id": reply_to_message_id,
-            },
-        )
+        payload: dict[str, Any] = {"chat_id": chat_id, "text": text}
+        if reply_to_message_id is not None:
+            payload["reply_to_message_id"] = reply_to_message_id
+        return await self._request("sendMessage", payload)
