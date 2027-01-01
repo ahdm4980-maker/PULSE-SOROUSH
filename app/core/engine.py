@@ -6,6 +6,7 @@ from app.config.settings import Settings
 
 logger = logging.getLogger(__name__)
 
+
 @dataclass
 class Application:
     settings: Settings
@@ -16,6 +17,11 @@ class Application:
             return
         logger.info("Starting PULSE-SOROUSH token bot")
         try:
-            asyncio.run(run_bot(self.settings.splus_bot_token, self.settings.splus_api_base_url))
+            asyncio.run(run_bot(
+                self.settings.splus_bot_token,
+                self.settings.splus_api_base_url,
+                self.settings.owner_id,
+                self.settings.database_url,
+            ))
         except KeyboardInterrupt:
             logger.info("PULSE-SOROUSH stopped")
