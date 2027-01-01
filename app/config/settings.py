@@ -11,6 +11,7 @@ class Settings:
     splus_bot_token: str = ""
     splus_api_base_url: str = "https://api.splus.ir/bot"
     owner_id: str = ""
+    database_url: str = "sqlite:///./data/pulse_soroush.db"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -23,4 +24,5 @@ class Settings:
                 "SPLUS_API_BASE_URL", "https://api.splus.ir/bot"
             ).rstrip("/"),
             owner_id=os.getenv("OWNER_ID", "").strip(),
+            database_url=os.getenv("DATABASE_URL", "sqlite:///./data/pulse_soroush.db").strip(),
         )
