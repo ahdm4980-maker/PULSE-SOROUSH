@@ -3,8 +3,10 @@ from typing import Any
 import asyncio
 import aiohttp
 
+
 class SoroushBotAPIError(RuntimeError):
     pass
+
 
 class SoroushBotClient:
     def __init__(self, token: str, base_url: str = "https://api.splus.ir/bot"):
@@ -59,5 +61,17 @@ class SoroushBotClient:
             raise SoroushBotAPIError("getUpdates: unexpected result format")
         return result
 
-    async def send_message(self, chat_id: str | int, text: str):
-        return await self._request("sendMessage", {"chat_id": chat_id, "text": text})
+    async def send_message(
+        self,
+        chat_id: str | int,
+        text: str,
+        reply_to_message_id: int,
+    ):
+        return await self._request(
+            "sendMessage",
+            {
+                "chat_id": chat_id,
+                "text": text,
+                "reply_to_message_id": reply_to_message_id,
+            },
+        )
