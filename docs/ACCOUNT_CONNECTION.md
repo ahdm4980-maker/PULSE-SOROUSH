@@ -44,3 +44,35 @@ account revocation before relying on it.
 The current worker forwards owner-authored commands to the existing settings
 service only. Real moderation actions must remain disabled until each API
 operation and its permissions have been independently verified.
+
+
+## First-time session provisioning (local terminal)
+
+Install the pinned project requirements, configure `OWNER_ID` in a local
+`.env`, then run:
+
+```bash
+python -m app.account.login
+```
+
+The setup asks for the account phone number, verification code, and optional
+two-step-verification password interactively in the terminal. The code is
+read with terminal echo disabled. These values are not written to source,
+configuration, or application logs. The tool refuses to overwrite an existing
+session. After authorization it attempts to restrict the session file to
+owner-only permissions (0600) and reports its local path.
+
+Keep the entire `private_sessions` directory private and backed by persistent
+storage. Never send the session file to anyone or commit it to Git. If the
+terminal session is interrupted, check whether the session file was created
+before retrying; do not delete or overwrite it blindly.
+
+After successful provisioning, start the account worker with:
+
+```bash
+python -m app.account.runner
+```
+
+Do not run the login command on a shared/public machine. SplusLib is a
+third-party, independently unverified client; validate login and account
+behaviour cautiously before using it with a primary account.
